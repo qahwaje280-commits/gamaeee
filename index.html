@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حصص التوجيه الجمعي - ذكور مخيم عمان الأولى الإعدادية</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 20px;
+        }
+        .session {
+            margin-bottom: 50px;
+            padding: 25px;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            background: #ecf0f1;
+            page-break-inside: avoid;
+        }
+        .session-title {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        .section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            border-right: 4px solid #3498db;
+        }
+        .section-title {
+            color: #2980b9;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 12px;
+            text-align: right;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .objective-box {
+            background: #e8f4fc;
+            padding: 15px;
+            border-radius: 5px;
+            border-right: 3px solid #3498db;
+        }
+        .date-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .record-table {
+            width: 100%;
+            margin-top: 40px;
+            border: 2px solid #2c3e50;
+        }
+        .record-table th {
+            background-color: #2c3e50;
+            text-align: center;
+        }
+        .record-table td {
+            text-align: center;
+        }
+        .add-session-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border: 2px dashed #3498db;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn-danger {
+            background: #e74c3c;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-success {
+            background: #2ecc71;
+        }
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+        .hidden {
+            display: none;
+        }
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+                padding: 10px;
+            }
+            .session {
+                page-break-after: always;
+            }
+            .add-session-form, .controls {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>حصص التوجيه الجمعي</h1>
+            <h2>مدرسة ذكور مخيم عمان الأولى الإعدادية</h2>
+            <h3>الفصل الدراسي الأول 2025/2026</h3>
+        </div>
+
+        <div class="controls">
+            <button id="addSessionBtn" class="btn">إضافة حصة جديدة</button>
+            <button id="fillRecordBtn" class="btn btn-success">ملء السجل تلقائياً</button>
+            <button id="printBtn" class="btn">طباعة الصفحة</button>
+        </div>
+
+        <!-- نموذج إضافة حصة جديدة -->
+        <div id="addSessionForm" class="add-session-form hidden">
+            <h3>إضافة حصة توجيه جمعي جديدة</h3>
+            <form id="sessionForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sessionTitle">موضوع الحصة</label>
+                        <input type="text" id="sessionTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionDate">التاريخ</label>
+                        <input type="date" id="sessionDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sessionField">المجال</label>
+                        <select id="sessionField" required>
+                            <option value="نمائي">نمائي</option>
+                            <option value="وقائي">وقائي</option>
+                            <option value="علاجي">علاجي</option>
+                            <option value="نمائي/وقائي">نمائي/وقائي</option>
+                            <option value="وقائي/علاجي">وقائي/علاجي</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionAspect">الجانب</label>
+                        <select id="sessionAspect" required>
+                            <option value="شخصي اجتماعي">شخصي اجتماعي</option>
+                            <option value="أكاديمي">أكاديمي</option>
+                            <option value="توجيه مهني">توجيه مهني</option>
+                            <option value="أكاديمي/شخصي اجتماعي">أكاديمي/شخصي اجتماعي</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sessionGrade">الصفوف المستهدفة</label>
+                        <input type="text" id="sessionGrade" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionParticipants">المشاركون</label>
+                        <input type="text" id="sessionParticipants" value="الطلاب/لجنة التوجيه والإرشاد" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="cognitiveObjectives">الأهداف المعرفية (كل هدف في سطر جديد)</label>
+                    <textarea id="cognitiveObjectives" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="emotionalObjectives">الأهداف الوجدانية (كل هدف في سطر جديد)</label>
+                    <textarea id="emotionalObjectives" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="behavioralObjectives">الأهداف السلوكية (كل هدف في سطر جديد)</label>
+                    <textarea id="behavioralObjectives" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="sessionActivities">الإجراءات والأنشطة الإرشادية</label>
+                    <textarea id="sessionActivities" rows="5" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="sessionEvaluation">التقييم والملاحظات</label>
+                    <textarea id="sessionEvaluation" rows="3" required></textarea>
+                </div>
+                <div class="form-row">
+                    <button type="submit" class="btn btn-success">إضافة الحصة</button>
+                    <button type="button" id="cancelBtn" class="btn btn-danger">إلغاء</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- الحصص الحالية -->
+        <div id="sessionsContainer">
+            <!-- سيتم إضافة الحصص هنا ديناميكياً -->
+        </div>
+
+        <!-- سجل التوجيه الجمعي -->
+        <div class="section">
+            <div class="section-title">سجل التوجيه الجمعي</div>
+            <table class="record-table">
+                <thead>
+                    <tr>
+                        <th>الرقم</th>
+                        <th>اسم الموضوع</th>
+                        <th>الصف/ الشعبة</th>
+                        <th>التاريخ</th>
+                        <th>عدد الحصص</th>
+                        <th>التقويم</th>
+                        <th>المتابعة</th>
+                    </tr>
+                </thead>
+                <tbody id="recordBody">
+                    <!-- سيتم ملء هذا الجدول تلقائياً -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الحصص الافتراضية (جميع الحصص العشر)
+        const defaultSessions = [
+            {
+                id: 1,
+                title: "الاستخدام الآمن للإنترنت",
+                date: "2025-09-04",
+                field: "وقائي/علاجي",
+                aspect: "شخصي اجتماعي",
+                grade: "التاسع أ",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب الإنترنت واستخداماته",
+                        "أن يدرك الطالب مخاطر الإنترنت",
+                        "أن يعدد الطالب قواعد السلامة على الإنترنت"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب حذراً في استخدام الإنترنت",
+                        "أن يشعر الطالب بالمسؤولية تجاه معلوماته الشخصية"
+                    ],
+                    behavioral: [
+                        "أن يطبق الطالب قواعد السلامة أثناء استخدام الإنترنت",
+                        "أن يبلغ الطالب عن أي محتوى غير لائق"
+                    ]
+                },
+                activities: {
+                    intro: "مناقشة حول استخدامات الإنترنت اليومية - عرض فيديو قصير عن السلامة الإلكترونية",
+                    content: "تعريف الإنترنت - المخاطر المحتملة - قواعد السلامة - التوعية بالتصيد الإلكتروني",
+                    conclusion: "تلخيص النقاط الرئيسية - توزيع نشرات إرشادية - فتح باب النقاش"
+                },
+                evaluation: "تقييم تفاعل الطلاب - جمع ملاحظات الطلاب - متابعة التطبيق العملي للقواعد"
+            },
+            {
+                id: 2,
+                title: "التدخين وأضراره",
+                date: "2025-09-18",
+                field: "وقائي/علاجي",
+                aspect: "شخصي اجتماعي",
+                grade: "العاشر ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب التدخين ومكوناته",
+                        "أن يدرك الطالب الآثار الصحية للتدخين",
+                        "أن يعدد الطالب الأمراض الناتجة عن التدخين"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب موقفاً سلبياً من التدخين",
+                        "أن يشعر الطالب بالمسؤولية تجاه صحته"
+                    ],
+                    behavioral: [
+                        "أن يرفض الطالب تجربة التدخين",
+                        "أن ينشر الطالب التوعية بين أقرانه"
+                    ]
+                },
+                activities: {
+                    intro: "عرض صور للرئتين السليمة والمصابة - مناقشة أسباب التدخين",
+                    content: "مكونات السجائر - الآثار الصحية - التكلفة المالية - البدائل الصحية",
+                    conclusion: "عرض إحصاءات - توقيع تعهد بعدم التدخين - توزيع مطويات"
+                },
+                evaluation: "ملاحظة تفاعل الطلاب - تقييم مدى استيعاب المخاطر - متابعة السلوك بعد الحصة"
+            },
+            {
+                id: 3,
+                title: "تنمية الدافعية الدراسية",
+                date: "2025-10-02",
+                field: "نمائي",
+                aspect: "أكاديمي",
+                grade: "السابع ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب مفهوم الدافعية",
+                        "أن يدرك الطالب أهمية الدافعية في التعلم",
+                        "أن يعدد الطالب استراتيجيات زيادة الدافعية"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب حماساً للتعلم",
+                        "أن يشعر الطالب بالإنجاز عند تحقيق الأهداف"
+                    ],
+                    behavioral: [
+                        "أن يضع الطالب أهدافاً دراسية",
+                        "أن يطبق الطالب استراتيجيات زيادة الدافعية"
+                    ]
+                },
+                activities: {
+                    intro: "مناقشة الصعوبات الدراسية - عرض قصص نجاح",
+                    content: "تعريف الدافعية - أنواع الدافعية - طرق زيادة الحماس - وضع الأهداف",
+                    conclusion: "توزيع جداول التخطيط - تعهد شخصي بالتحسين"
+                },
+                evaluation: "ملاحظة التحسن في المشاركة الصفية - متابعة تحقيق الأهداف - تقييم الزيادة في الدافعية"
+            },
+            {
+                id: 4,
+                title: "عمالة الأطفال",
+                date: "2025-10-09",
+                field: "وقائي/علاجي",
+                aspect: "شخصي اجتماعي",
+                grade: "التاسع ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب مفهوم عمالة الأطفال",
+                        "أن يدرك الطالب مخاطر عمالة الأطفال",
+                        "أن يعدد الطالب حقوق الطفل الأساسية"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب تعاطفاً مع الأطفال العاملين",
+                        "أن يشعر الطالب بالامتنان لنعمة التعليم"
+                    ],
+                    behavioral: [
+                        "أن يرفض الطالب أي شكل من أشكال الاستغلال",
+                        "أن يبلغ الطالب عن حالات عمالة الأطفال"
+                    ]
+                },
+                activities: {
+                    intro: "عرض صور وتسجيلات عن عمالة الأطفال - مناقشة المشاعر",
+                    content: "تعريف عمالة الأطفال - الأسباب - الآثار - الحقوق - طرق المساعدة",
+                    conclusion: "توقيع تعهد بالمساهمة في مكافحة العمالة - توزيع نشرات توعوية"
+                },
+                evaluation: "ملاحظة تفاعل الطلاب - تقييم الوعي بحقوق الطفل - متابعة السلوك الإيجابي"
+            },
+            {
+                id: 5,
+                title: "مدونة السلوك المدرسي",
+                date: "2025-10-23",
+                field: "نمائي/وقائي",
+                aspect: "شخصي اجتماعي",
+                grade: "العاشر ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب مدونة السلوك المدرسي",
+                        "أن يدرك الطالب أهمية الالتزام بالأنظمة",
+                        "أن يعدد الطالب بنود المدونة الرئيسية"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب احتراماً للقوانين المدرسية",
+                        "أن يشعر الطالب بالانتماء للمدرسة"
+                    ],
+                    behavioral: [
+                        "أن يلتزم الطالب ببنود المدونة",
+                        "أن يكون الطالب قدوة لزملائه في الالتزام"
+                    ]
+                },
+                activities: {
+                    intro: "مناقشة أهمية النظام - عرض أمثلة على سلوكيات إيجابية",
+                    content: "بنود المدونة - حقوق وواجبات الطالب - العقوبات - المكافآت",
+                    conclusion: "توقيع التزام بالمدونة - توزيع نسخ من المدونة - تشكيل لجنة طلابية للمراقبة"
+                },
+                evaluation: "ملاحظة الالتزام بالمدونة - متابعة السلوكيات - تقييم التحسن في الانضباط"
+            },
+            {
+                id: 6,
+                title: "اكتشاف الميول المهنية",
+                date: "2025-10-30",
+                field: "نمائي",
+                aspect: "توجيه مهني",
+                grade: "العاشر ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب مفهوم الميول المهنية",
+                        "أن يدرك الطالب أهمية اكتشاف الميول مبكراً",
+                        "أن يعدد الطالب مجموعة من المهن المناسبة"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب اهتماماً بمستقبله المهني",
+                        "أن يشعر الطالب بالثقة في اختياراته المستقبلية"
+                    ],
+                    behavioral: [
+                        "أن يحدد الطالب ميوله المهنية",
+                        "أن يبدأ الطالب في التخطيط لمستقبله"
+                    ]
+                },
+                activities: {
+                    intro: "مناقشة أحلام المستقبل - عرض فيديو عن مهن مختلفة",
+                    content: "تعريف الميول - أنواع المهن - اختبارات الميول - التخطيط للمستقبل",
+                    conclusion: "تطبيق اختبار ميول - توزيع استمارات التخطيط - تقديم إرشادات فردية"
+                },
+                evaluation: "تقييم نتائج اختبارات الميول - متابعة التخطيط الشخصي - ملاحظة الاهتمام بالمستقبل"
+            },
+            {
+                id: 7,
+                title: "الحماية من الأغراب",
+                date: "2025-10-07",
+                field: "وقائي",
+                aspect: "شخصي اجتماعي",
+                grade: "الأول ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب مفهوم الأغراب",
+                        "أن يدرك الطالب مخاطر التعامل مع الغرباء",
+                        "أن يعدد الطالب قواعد السلامة الشخصية"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب حذراً في التعامل مع الغرباء",
+                        "أن يشعر الطالب بالأمان عند تطبيق قواعد السلامة"
+                    ],
+                    behavioral: [
+                        "أن يطبق الطالب قواعد السلامة الشخصية",
+                        "أن يبلغ الطالب عن أي موقف مشبوه"
+                    ]
+                },
+                activities: {
+                    intro: "تمثيل مواقف خطرة - مناقشة قصص حقيقية",
+                    content: "تعريف الغرباء - المواقف الخطرة - قواعد السلامة - كيفية طلب المساعدة",
+                    conclusion: "تطبيق عملي للقواعد - توزيع بطاقات الطوارئ - تدريب على الاتصال بالجهات المختصة"
+                },
+                evaluation: "تقييم استيعاب قواعد السلامة - ملاحظة التطبيق العملي - متابعة السلوك الوقائي"
+            },
+            {
+                id: 8,
+                title: "الغياب المدرسي وآثاره",
+                date: "2025-10-14",
+                field: "وقائي/علاجي",
+                aspect: "أكاديمي/شخصي اجتماعي",
+                grade: "الخامس ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب أسباب الغياب المدرسي",
+                        "أن يدرك الطالب آثار الغياب على التحصيل",
+                        "أن يعدد الطالب حلول مشكلة الغياب"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب التزاماً بالحضور",
+                        "أن يشعر الطالب بأهمية الانتظام الدراسي"
+                    ],
+                    behavioral: [
+                        "أن يقلل الطالب من غيابه",
+                        "أن يشارك الطالب في معالجة أسباب الغياب"
+                    ]
+                },
+                activities: {
+                    intro: "عرض إحصاءات عن الغياب - مناقشة تجارب شخصية",
+                    content: "أسباب الغياب - الآثار السلبية - طرق العلاج - أهمية التواصل",
+                    conclusion: "توزيع جداول المتابعة - وضع خطة للتحسين"
+                },
+                evaluation: "متابعة معدلات الغياب - ملاحظة التحسن في الحضور - تقييم الأسباب والمعالجات"
+            },
+            {
+                id: 9,
+                title: "طرق الدراسة الصحيحة",
+                date: "2025-10-28",
+                field: "نمائي",
+                aspect: "أكاديمي",
+                grade: "الخامس ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب طرق الدراسة الفعالة",
+                        "أن يدرك الطالب أهمية تنظيم الوقت",
+                        "أن يعدد الطالب استراتيجيات الحفظ والفهم"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب ثقة في قدراته الدراسية",
+                        "أن يشعر الطالب بالمتعة في التعلم"
+                    ],
+                    behavioral: [
+                        "أن يطبق الطالب طرق الدراسة الصحيحة",
+                        "أن ينظم الطالب وقته بشكل فعال"
+                    ]
+                },
+                activities: {
+                    intro: "مناقشة الصعوبات الدراسية - عرض نماذج ناجحة",
+                    content: "التخطيط للدراسة - تقنيات الحفظ - القراءة السريعة - حل المشكلات",
+                    conclusion: "تطبيق عملي - توزيع أدوات التخطيط - تدريب على التقنيات"
+                },
+                evaluation: "ملاحظة تحسن الأداء الدراسي - تقييم تطبيق الطرق - متابعة التحصيل العلمي"
+            },
+            {
+                id: 10,
+                title: "التنمر المدرسي",
+                date: "2025-11-04",
+                field: "وقائي/علاجي",
+                aspect: "شخصي اجتماعي",
+                grade: "الثامن ا",
+                participants: "الطلاب/لجنة التوجيه والإرشاد",
+                objectives: {
+                    cognitive: [
+                        "أن يعرّف الطالب التنمر وأشكاله",
+                        "أن يدرك الطالب آثار التنمر على الضحية",
+                        "أن يعدد الطالب طرق مواجهة التنمر"
+                    ],
+                    emotional: [
+                        "أن يُظهر الطالب تعاطفاً مع ضحايا التنمر",
+                        "أن يشعر الطالب بالمسؤولية تجاه منع التنمر"
+                    ],
+                    behavioral: [
+                        "أن يرفض الطالب المشاركة في التنمر",
+                        "أن يبلغ الطالب عن حالات التنمر"
+                    ]
+                },
+                activities: {
+                    intro: "تمثيل مواقف عن التنمر - مناقشة مشاعر الضحية",
+                    content: "أشكال التنمر - الآثار النفسية - كيفية الدفاع عن النفس - دور المتفرج",
+                    conclusion: "توقيع ميثاق عدم التنمر - إنشاء لجنة طلابية لمكافحة التنمر"
+                },
+                evaluation: "تقييم المشاركة في الأنشطة - ملاحظة تغير السلوك - متابعة الإبلاغ عن الحالات"
+            }
+        ];
+
+        // تحميل الحصص من localStorage أو استخدام الافتراضية
+        let sessions = JSON.parse(localStorage.getItem('guidanceSessions')) || defaultSessions;
+
+        // عناصر DOM
+        const sessionsContainer = document.getElementById('sessionsContainer');
+        const recordBody = document.getElementById('recordBody');
+        const addSessionForm = document.getElementById('addSessionForm');
+        const sessionForm = document.getElementById('sessionForm');
+        const addSessionBtn = document.getElementById('addSessionBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const fillRecordBtn = document.getElementById('fillRecordBtn');
+        const printBtn = document.getElementById('printBtn');
+
+        // دالة لتحويل التاريخ من صيغة YYYY-MM-DD إلى DD/MM/YYYY
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+        }
+
+        // عرض الحصص
+        function displaySessions() {
+            sessionsContainer.innerHTML = '';
+            sessions.forEach(session => {
+                const sessionElement = document.createElement('div');
+                sessionElement.className = 'session';
+                sessionElement.innerHTML = `
+                    <div class="session-title">حصة التوجيه الجمعي: ${session.title}</div>
+                    <div class="date-badge">التاريخ: ${formatDate(session.date)}</div>
+                    
+                    <div class="section">
+                        <div class="section-title">المعلومات الأساسية</div>
+                        <table>
+                            <tr><th>موضوع الحصة</th><td>${session.title}</td></tr>
+                            <tr><th>المجال</th><td>${session.field}</td></tr>
+                            <tr><th>الجانب</th><td>${session.aspect}</td></tr>
+                            <tr><th>الصفوف المستهدفة</th><td>${session.grade}</td></tr>
+                            <tr><th>المشاركون</th><td>${session.participants}</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">الأهداف</div>
+                        <div class="objectives-grid">
+                            <div class="objective-box">
+                                <strong>الأهداف المعرفية:</strong>
+                                <ul>
+                                    ${session.objectives.cognitive.map(obj => `<li>${obj}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="objective-box">
+                                <strong>الأهداف الوجدانية:</strong>
+                                <ul>
+                                    ${session.objectives.emotional.map(obj => `<li>${obj}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="objective-box">
+                                <strong>الأهداف السلوكية:</strong>
+                                <ul>
+                                    ${session.objectives.behavioral.map(obj => `<li>${obj}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">الإجراءات والأنشطة الإرشادية</div>
+                        <table>
+                            <tr><th>التمهيد</th><td>${session.activities.intro}</td></tr>
+                            <tr><th>محتوى الحصة</th><td>${session.activities.content}</td></tr>
+                            <tr><th>إنهاء الحصة</th><td>${session.activities.conclusion}</td></tr>
+                        </table>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">التقييم والملاحظات</div>
+                        <p>${session.evaluation}</p>
+                    </div>
+                    
+                    <button class="btn btn-danger" onclick="deleteSession(${session.id})">حذف الحصة</button>
+                `;
+                sessionsContainer.appendChild(sessionElement);
+            });
+        }
+
+        // ملء سجل التوجيه الجمعي
+        function fillRecord() {
+            recordBody.innerHTML = '';
+            sessions.forEach((session, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${session.title}</td>
+                    <td>${session.grade}</td>
+                    <td>${formatDate(session.date)}</td>
+                    <td>1</td>
+                    <td>${session.evaluation.substring(0, 50)}...</td>
+                    <td>تمت المتابعة</td>
+                `;
+                recordBody.appendChild(row);
+            });
+        }
+
+        // إضافة حصة جديدة
+        function addSession(event) {
+            event.preventDefault();
+            
+            const newSession = {
+                id: sessions.length > 0 ? Math.max(...sessions.map(s => s.id)) + 1 : 1,
+                title: document.getElementById('sessionTitle').value,
+                date: document.getElementById('sessionDate').value,
+                field: document.getElementById('sessionField').value,
+                aspect: document.getElementById('sessionAspect').value,
+                grade: document.getElementById('sessionGrade').value,
+                participants: document.getElementById('sessionParticipants').value,
+                objectives: {
+                    cognitive: document.getElementById('cognitiveObjectives').value.split('\n').filter(line => line.trim() !== ''),
+                    emotional: document.getElementById('emotionalObjectives').value.split('\n').filter(line => line.trim() !== ''),
+                    behavioral: document.getElementById('behavioralObjectives').value.split('\n').filter(line => line.trim() !== '')
+                },
+                activities: {
+                    intro: document.getElementById('sessionActivities').value.split('\n')[0] || '',
+                    content: document.getElementById('sessionActivities').value.split('\n')[1] || '',
+                    conclusion: document.getElementById('sessionActivities').value.split('\n')[2] || ''
+                },
+                evaluation: document.getElementById('sessionEvaluation').value
+            };
+            
+            sessions.push(newSession);
+            localStorage.setItem('guidanceSessions', JSON.stringify(sessions));
+            
+            displaySessions();
+            fillRecord();
+            addSessionForm.classList.add('hidden');
+            sessionForm.reset();
+        }
+
+        // حذف حصة
+        function deleteSession(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الحصة؟')) {
+                sessions = sessions.filter(session => session.id !== id);
+                localStorage.setItem('guidanceSessions', JSON.stringify(sessions));
+                displaySessions();
+                fillRecord();
+            }
+        }
+
+        // أحداث الأزرار
+        addSessionBtn.addEventListener('click', () => {
+            addSessionForm.classList.remove('hidden');
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            addSessionForm.classList.add('hidden');
+            sessionForm.reset();
+        });
+
+        fillRecordBtn.addEventListener('click', fillRecord);
+
+        printBtn.addEventListener('click', () => {
+            window.print();
+        });
+
+        sessionForm.addEventListener('submit', addSession);
+
+        // التهيئة الأولية
+        displaySessions();
+        fillRecord();
+    </script>
+</body>
+</html>
